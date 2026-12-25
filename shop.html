@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจัดการสินค้าและตะกร้าสินค้า</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f9;
+      color: #1f2937;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: 0 auto;
+    }
+
+    /* ส่วนฟอร์มเพิ่มสินค้า */
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+      color: #111827;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 2fr 1.5fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .filter-bar select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .filter-bar select:focus {
+      border-color: #2563eb;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: #2563eb;
+      color: white;
+      padding: 10px 20px;
+      height: 41px;
+    }
+
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+    }
+
+    /* ส่วนตัวกรอง */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .filter-bar select {
+      width: auto;
+      min-width: 180px;
+      background-color: #fff;
+    }
+
+    /* โครงสร้างหลัก: รายการสินค้า + ตะกร้า */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #e5e7eb;
+    }
+
+    .product-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .product-category {
+      display: inline-block;
+      font-size: 0.78rem;
+      color: #2563eb;
+      background-color: #eff6ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .btn-delete-product {
+      background: transparent;
+      color: #9ca3af;
+      font-size: 0.85rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .btn-delete-product:hover {
+      background-color: #fee2e2;
+      color: #dc2626;
+    }
+
+    .product-name {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #111827;
+    }
+
+    .product-price {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #059669;
+      margin-bottom: 14px;
+    }
+
+    .btn-add-cart {
+      width: 100%;
+      background-color: #111827;
+      color: #ffffff;
+      padding: 10px;
+    }
+
+    .btn-add-cart:hover {
+      background-color: #374151;
+    }
+
+    /* ตะกร้าสินค้า */
+    .cart-card {
+      position: sticky;
+      top: 24px;
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .cart-header h2 {
+      margin-bottom: 0;
+    }
+
+    .btn-clear {
+      background-color: #fee2e2;
+      color: #dc2626;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+
+    .btn-clear:hover {
+      background-color: #fecaca;
+    }
+
+    .cart-list {
+      list-style: none;
+      margin-bottom: 16px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .cart-empty {
+      color: #6b7280;
+      font-size: 0.95rem;
+      padding: 12px 0;
+      text-align: center;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f3f4f6;
+      gap: 8px;
+    }
+
+    .cart-item-info {
+      flex: 1;
+    }
+
+    .cart-item-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .cart-item-price {
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-qty {
+      width: 26px;
+      height: 26px;
+      background-color: #e5e7eb;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+
+    .btn-qty:hover {
+      background-color: #d1d5db;
+    }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 2px solid #e5e7eb;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 820px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+      .cart-card {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ฟอร์มเพิ่มสินค้า -->
+    <div class="card">
+      <h2>เพิ่มสินค้าใหม่</h2>
+      <form id="addProductForm" class="form-grid">
+        <div class="form-group">
+          <label for="productName">ชื่อสินค้า</label>
+          <input type="text" id="productName" placeholder="เช่น เสื้อยืด" required />
+        </div>
+
+        <div class="form-group">
+          <label for="productCategory">ประเภทสินค้า</label>
+          <input
+            type="text"
+            id="productCategory"
+            list="categorySuggestions"
+            placeholder="เลือกหรือพิมพ์ประเภทใหม่"
+            required
+          />
+          <datalist id="categorySuggestions"></datalist>
+        </div>
+
+        <div class="form-group">
+          <label for="productPrice">ราคา (บาท)</label>
+          <input type="number" id="productPrice" min="0" step="0.01" placeholder="เช่น 199" required />
+        </div>
+
+        <button type="submit" class="btn-primary">+ เพิ่มสินค้า</button>
+      </form>
+    </div>
+
+    <!-- ตัวกรองประเภทสินค้า -->
+    <div class="filter-bar">
+      <label for="categoryFilter">กรองตามประเภทสินค้า:</label>
+      <select id="categoryFilter">
+        <option value="all">ทั้งหมด</option>
+      </select>
+    </div>
+
+    <!-- รายการสินค้า & ตะกร้า -->
+    <div class="main-layout">
+      <div id="productGrid" class="product-grid"></div>
+
+      <div class="card cart-card">
+        <div class="cart-header">
+          <h2>ตะกร้าสินค้า (<span id="cartCount">0</span> ชิ้น)</h2>
+          <button id="clearCartBtn" class="btn-clear">ล้างตะกร้า</button>
+        </div>
+
+        <ul id="cartList" class="cart-list">
+          <li class="cart-empty">ยังไม่มีสินค้าในตะกร้า</li>
+        </ul>
+
+        <div class="cart-total">
+          <span>ราคารวม</span>
+          <span id="cartTotal">0 ฿</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRODUCTS_KEY = "shop_products_v2";
+    const CART_KEY = "shop_cart_v2";
+
+    const defaultProducts = [
+      { id: 1, name: "เสื้อ", category: "เสื้อผ้า", price: 199 },
+      { id: 2, name: "หูฟัง", category: "อิเล็กทรอนิกส์", price: 890 },
+      { id: 3, name: "เก้าอี้", category: "เฟอร์นิเจอร์", price: 1290 },
+      { id: 4, name: "แก้วน้ำ", category: "ของใช้ในบ้าน", price: 150 }
+    ];
+
+    // โหลดข้อมูลจาก localStorage (ถ้ายังไม่มีให้ใช้ค่าเริ่มต้น)
+    let products = JSON.parse(localStorage.getItem(PRODUCTS_KEY)) || defaultProducts;
+    let cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+
+    const addProductForm = document.getElementById("addProductForm");
+    const productNameInput = document.getElementById("productName");
+    const productCategoryInput = document.getElementById("productCategory");
+    const productPriceInput = document.getElementById("productPrice");
+    const categorySuggestions = document.getElementById("categorySuggestions");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const productGrid = document.getElementById("productGrid");
+    const cartCount = document.getElementById("cartCount");
+    const cartList = document.getElementById("cartList");
+    const cartTotal = document.getElementById("cartTotal");
+    const clearCartBtn = document.getElementById("clearCartBtn");
+
+    function saveData() {
+      localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    }
+
+    function formatPrice(num) {
+      return Number(num).toLocaleString("th-TH", {
+        minimumFractionDigits: Number.isInteger(num) ? 0 : 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function updateCategories() {
+      const categories = [...new Set(products.map(p => p.category))];
+      const currentFilter = categoryFilter.value;
+
+      categorySuggestions.innerHTML = categories
+        .map(cat => `<option value="${cat}">`)
+        .join("");
+
+      categoryFilter.innerHTML =
+        `<option value="all">ทั้งหมด</option>` +
+        categories.map(cat => `<option value="${cat}">${cat}</option>`).join("");
+
+      if (categories.includes(currentFilter)) {
+        categoryFilter.value = currentFilter;
+      } else {
+        categoryFilter.value = "all";
+      }
+    }
+
+    function renderProducts() {
+      const selected = categoryFilter.value;
+      const filtered =
+        selected === "all"
+          ? products
+          : products.filter(p => p.category === selected);
+
+      if (filtered.length === 0) {
+        productGrid.innerHTML = `<p style="color:#6b7280;">ไม่พบสินค้าในประเภทนี้</p>`;
+        return;
+      }
+
+      productGrid.innerHTML = filtered
+        .map(
+          p => `
+          <div class="product-card">
+            <div>
+              <div class="product-top">
+                <span class="product-category">${p.category}</span>
+                <button class="btn-delete-product" title="ลบสินค้า" onclick="deleteProduct(${p.id})">✕</button>
+              </div>
+              <div class="product-name">${p.name}</div>
+              <div class="product-price">${formatPrice(p.price)} ฿</div>
+            </div>
+            <button class="btn-add-cart" onclick="addToCart(${p.id})">
+              เพิ่มลงตะกร้า
+            </button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderCart() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      cartCount.textContent = totalItems;
+      cartTotal.textContent = `${formatPrice(totalPrice)} ฿`;
+
+      if (cart.length === 0) {
+        cartList.innerHTML = `<li class="cart-empty">ยังไม่มีสินค้าในตะกร้า</li>`;
+        return;
+      }
+
+      cartList.innerHTML = cart
+        .map(
+          item => `
+          <li class="cart-item">
+            <div class="cart-item-info">
+              <div class="cart-item-name">${item.name}</div>
+              <div class="cart-item-price">${formatPrice(item.price)} ฿ × ${item.qty}</div>
+            </div>
+            <div class="qty-controls">
+              <button class="btn-qty" onclick="changeQty(${item.id}, -1)">-</button>
+              <span>${item.qty}</span>
+              <button class="btn-qty" onclick="changeQty(${item.id}, 1)">+</button>
+            </div>
+          </li>
+        `
+        )
+        .join("");
+    }
+
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+      saveData();
+      renderCart();
+    }
+
+    function changeQty(productId, delta) {
+      const item = cart.find(i => i.id === productId);
+      if (!item) return;
+
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== productId);
+      }
+      saveData();
+      renderCart();
+    }
+
+    function deleteProduct(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      if (confirm(`ต้องการลบ "${product.name}" ออกจากรายการสินค้าหรือไม่?`)) {
+        products = products.filter(p => p.id !== productId);
+        cart = cart.filter(item => item.id !== productId);
+        saveData();
+        updateCategories();
+        renderProducts();
+        renderCart();
+      }
+    }
+
+    addProductForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const name = productNameInput.value.trim();
+      const category = productCategoryInput.value.trim();
+      const price = parseFloat(productPriceInput.value);
+
+      if (!name || !category || isNaN(price) || price < 0) return;
+
+      products.push({
+        id: Date.now(),
+        name,
+        category,
+        price
+      });
+
+      addProductForm.reset();
+      saveData();
+      updateCategories();
+      renderProducts();
+    });
+
+    categoryFilter.addEventListener("change", renderProducts);
+
+    clearCartBtn.addEventListener("click", () => {
+      cart = [];
+      saveData();
+      renderCart();
+    });
+
+    // เริ่มต้นทำงาน
+    saveData();
+    updateCategories();
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
